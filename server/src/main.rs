@@ -1,18 +1,21 @@
-use std::io::{self, BufRead, BufReader};
+use protocol;
+
+use std::io;
 use std::net::TcpListener;
 
 fn main() -> io::Result<()> {
-    let listener = TcpListener::bind("127.0.0.1:8080")?;
-    println!("Servidor rodando em: 127.0.0.1:8080");
+    let bind_addr = protocol::get_connection_addr("Informe o IP e Porta de Escuta")?;
 
-    let (stream, addr) = listener.accept()?;
-    println!("Cliente conectado: {}", addr);
+    let socket = TcpListener::bind(&bind_addr)?;
+    println!("Servidor rodando em: {}", bind_addr);
+    println!("Aguardando conexão...");
 
-    let mut reader = BufReader::new(stream);
-    let mut mensagem = String::new();
-    reader.read_line(&mut mensagem)?;
+    let (mut client_socket, client_addr) = socket.accept()?;
+    println!("[CONECTADO] Endereço Cliente: {}", client_addr);
 
-    println!("Mensagem recebida: {}", mensagem.trim());
+    while let Some(message) = protocol::read_message()? {
+        protocol::send_message(&mut client_socket, &message)?;
+    }
 
     Ok(())
 }

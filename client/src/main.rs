@@ -1,20 +1,29 @@
-use std::io::{self, Write};
+use protocol::get_connection_addr;
+
+use std::io::{self, ErrorKind};
 use std::net::TcpStream;
+use std::println;
 
 fn main() -> io::Result<()> {
-    print!("Digite o IP e a Porta (Ex.: 127.0.0.1:8080): ");
-    io::stdout().flush()?;
-    let mut addr = String::new();
-    io::stdin().read_line(&mut addr)?;
+    let bind_addr = get_connection_addr("Informe o IP e Porta do Servidor ")?;
 
-    let mut stream = TcpStream::connect(addr.trim())?;
-    let mut resposta = String::new();
+    let mut socket = match TcpStream::connect(&bind_addr) {
+        Ok(socket) => {
+            println!("[CONECTADO]");
+            socket
+        }
+        Err(error) => {
+            return Err(if error.kind() == ErrorKind::ConnectionRefused {
+                io::Error::new(error.kind(), "[FORA DO AR]")
+            } else {
+                error
+            });
+        }
+    };
 
-    println!("Mande uma mensagem para o servidor: ");
-    io::stdin().read_line(&mut resposta)?;
-
-    stream.write_all(resposta.as_bytes())?;
-    println!("Mensagem enviada!");
+    while let Some(message) = protocol::read_message()? {
+        protocol::send_message(&mut socket, &message)?;
+    }
 
     Ok(())
 }
