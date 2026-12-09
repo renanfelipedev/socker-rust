@@ -1,3 +1,4 @@
+use colored::Colorize;
 use protocol::get_connection_addr;
 
 use std::io::{self, ErrorKind};
@@ -9,12 +10,12 @@ fn main() -> io::Result<()> {
 
     let mut socket = match TcpStream::connect(&bind_addr) {
         Ok(socket) => {
-            println!("[CONECTADO]");
+            println!("{}", "[CONECTADO]".bold().green());
             socket
         }
         Err(error) => {
             return Err(if error.kind() == ErrorKind::ConnectionRefused {
-                io::Error::new(error.kind(), "[FORA DO AR]")
+                io::Error::new(error.kind(), "[FORA DO AR]".bold().red().to_string())
             } else {
                 error
             });

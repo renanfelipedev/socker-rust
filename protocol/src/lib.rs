@@ -1,3 +1,4 @@
+use colored::Colorize;
 use std::{
     io::{self, BufRead, BufReader, Write},
     net::TcpStream,
@@ -7,7 +8,11 @@ use std::{
 pub const DEFAULT_ADDR: &str = "localhost:8080";
 
 pub fn get_connection_addr(provided_prompt: &str) -> io::Result<String> {
-    print!("{} (Endereço Padrão: {}) > ", provided_prompt, DEFAULT_ADDR);
+    print!(
+        "{} (Endereço Padrão: {}) > ",
+        provided_prompt.bold(),
+        DEFAULT_ADDR.cyan()
+    );
     io::stdout().flush()?;
 
     let mut input = String::new();
@@ -22,13 +27,13 @@ pub fn get_connection_addr(provided_prompt: &str) -> io::Result<String> {
 }
 
 pub fn read_message() -> io::Result<Option<String>> {
-    print!("[VOCÊ] > ");
+    print!("{} > ", "[VOCÊ]".bold().cyan());
     io::stdout().flush()?;
     let mut message = String::new();
     io::stdin().read_line(&mut message)?;
 
     if message.trim().is_empty() || message.trim() == "sair" {
-        println!("[VOCÊ ENCERROU A CONEXÃO]");
+        println!("{}", "[VOCÊ ENCERROU A CONEXÃO]".bold().yellow());
         return Ok(None);
     }
 
@@ -55,11 +60,16 @@ pub fn star_receiver(stream: &mut TcpStream, peer_name: &str) -> io::Result<()> 
 
             match reader.read_line(&mut line) {
                 Ok(0) => {
-                    println!("{CLEAR_LINE}[{} DESCONECTOU]", peer);
+                    println!("{CLEAR_LINE}{}", format!("[{peer} DESCONECTOU]").bold().red());
                     std::process::exit(0);
                 }
                 Ok(_) => {
-                    print!("{CLEAR_LINE}[{peer}] > {}\n[VOCÊ] > ", line.trim());
+                    print!(
+                        "{CLEAR_LINE}{} > {}\n{} > ",
+                        format!("[{peer}]").bold().green(),
+                        line.trim(),
+                        "[VOCÊ]".bold().cyan()
+                    );
                     let _ = io::stdout().flush();
                 }
                 Err(_) => break,
