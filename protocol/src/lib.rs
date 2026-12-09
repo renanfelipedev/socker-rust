@@ -1,7 +1,7 @@
 use std::{
-    io::{self, Write},
+    io::{self, BufRead, BufReader, Write},
     net::TcpStream,
-    print, writeln,
+    print, println, thread, writeln,
 };
 
 pub const DEFAULT_ADDR: &str = "localhost:8080";
@@ -28,14 +28,44 @@ pub fn read_message() -> io::Result<Option<String>> {
     io::stdin().read_line(&mut message)?;
 
     if message.trim().is_empty() || message.trim() == "sair" {
-        print!("Você encerrou a conexão!");
+        println!("[VOCÊ ENCERROU A CONEXÃO]");
         return Ok(None);
     }
 
-    return Ok(Some(message));
+    return Ok(Some(message.trim().to_string()));
 }
 
 pub fn send_message(stream: &mut TcpStream, message: &str) -> io::Result<()> {
     writeln!(stream, "{}", message)?;
     stream.flush()
+}
+
+pub fn star_receiver(stream: &mut TcpStream, peer_name: &str) -> io::Result<()> {
+    const CLEAR_LINE: &str = "\r\x1b[2K";
+
+    let reader_stream = stream.try_clone()?;
+    let peer = peer_name.to_string();
+
+    thread::spawn(move || {
+        let mut reader = BufReader::new(reader_stream);
+        let mut line = String::new();
+
+        loop {
+            line.clear();
+
+            match reader.read_line(&mut line) {
+                Ok(0) => {
+                    println!("{CLEAR_LINE}[{} DESCONECTOU]", peer);
+                    std::process::exit(0);
+                }
+                Ok(_) => {
+                    print!("{CLEAR_LINE}[{peer}] > {}\n[VOCÊ] > ", line.trim());
+                    let _ = io::stdout().flush();
+                }
+                Err(_) => break,
+            }
+        }
+    });
+
+    Ok(())
 }

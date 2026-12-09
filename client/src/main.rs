@@ -21,6 +21,8 @@ fn main() -> io::Result<()> {
         }
     };
 
+    protocol::star_receiver(&mut socket, "SERVIDOR")?;
+
     while let Some(message) = protocol::read_message()? {
         protocol::send_message(&mut socket, &message)?;
     }

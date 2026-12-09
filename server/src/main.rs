@@ -13,6 +13,8 @@ fn main() -> io::Result<()> {
     let (mut client_socket, client_addr) = socket.accept()?;
     println!("[CONECTADO] Endereço Cliente: {}", client_addr);
 
+    protocol::star_receiver(&mut client_socket, "CLIENTE")?;
+
     while let Some(message) = protocol::read_message()? {
         protocol::send_message(&mut client_socket, &message)?;
     }
