@@ -6,7 +6,7 @@ fn main() -> io::Result<()> {
     io::stdout().flush()?;
     let mut addr = String::new();
     io::stdin().read_line(&mut addr)?;
-    println!("{ addr }");
+    println!("{addr}");
     // let addr = "127.0.0.1:8080";
     let mut stream = TcpStream::connect(addr)?;
     let mut resposta = String::new();
